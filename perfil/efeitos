@@ -1,0 +1,52 @@
+#!/usr/bin/bash
+set -eu
+base="$HOME/.local/share/xfce43"
+auto="$HOME/.config/autostart/xfce43-efeitos.desktop"
+log="$HOME/.cache/xfce43/picom.log"
+mkdir -p "$(dirname "$log")" "$(dirname "$auto")"
+prop() { xfconf-query -c xfwm4 -p /general/use_compositing "$@"; }
+case ${1:-ativar} in
+ restaurar)
+    rm -f "$auto"
+    if [[ -f "$base/efeitos.pid" ]]; then
+        pid=$(cat "$base/efeitos.pid")
+        if grep -Fxqz "$base/picom.conf" "/proc/$pid/cmdline" 2>/dev/null; then kill "$pid"; sleep .5; fi
+    fi
+    prop -s true
+    exit ;;
+ login) sleep 3 ;;
+ ativar)
+    if ! command -v picom >/dev/null; then sudo pacman -S --needed picom; fi ;;
+ *) exit 2 ;;
+esac
+command -v picom >/dev/null
+exec 9>"$base/efeitos.lock"
+flock -n 9 || exit 0
+[[ $(prop) == true || -f "$auto" ]] || { echo 'Compositor do Xfwm4 já desligado. Confira a sessão.'; exit 1; }
+pid=''
+restore() {
+    if [[ -n $pid ]]; then kill "$pid" 2>/dev/null || true; wait "$pid" || true; fi
+    prop -s true || true
+    rm -f "$base/efeitos.pid"
+}
+trap restore EXIT
+trap 'exit 1' INT TERM HUP
+prop -s false
+sleep .5
+picom --config "$base/picom.conf" >"$log" 2>&1 &
+pid=$!
+echo "$pid" > "$base/efeitos.pid"
+sleep 2
+if ! kill -0 "$pid" 2>/dev/null; then cat "$log"; exit 1; fi
+if [[ ${1:-ativar} == ativar ]]; then
+    cat > "$auto" <<END
+[Desktop Entry]
+Type=Application
+Name=XFCE 43PR Efeitos
+OnlyShowIn=XFCE;
+Exec=$base/efeitos login
+Terminal=false
+END
+    notify-send 'XFCE 43PR' 'Efeitos ativados' || true
+fi
+wait "$pid"

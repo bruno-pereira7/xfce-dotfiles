@@ -1,0 +1,11 @@
+#!/usr/bin/bash
+set -e
+if ! command -v picom >/dev/null; then echo "Instalando Picom pelo gerenciador de pacotes do sistema."; sudo pacman -S --needed picom; fi
+setsid -f "$HOME/.local/share/xfce43/efeitos" ativar </dev/null >/dev/null 2>&1
+sleep 5
+if [[ -s "$HOME/.local/share/xfce43/efeitos.pid" ]] && kill -0 "$(cat "$HOME/.local/share/xfce43/efeitos.pid")" 2>/dev/null; then
+    echo 'Picom ativo. Pode fechar esta janela.'
+else
+    echo 'Falha ao ativar. Confira o compositor do Xfwm4 e o registro abaixo.'
+    tail "$HOME/.cache/xfce43/picom.log"
+fi

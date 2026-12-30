@@ -1,0 +1,67 @@
+#!/usr/bin/python
+import hashlib, os, shutil, subprocess, tempfile, zipfile, fcntl
+from pathlib import Path
+from miniaturas import build, preview
+
+folder = Path.home()/'Imagens/Wallpapers'
+folder.mkdir(parents=True,exist_ok=True)
+formats={'.jpg','.jpeg','.png','.bmp','.webp'}
+def digest(p):
+    with p.open('rb') as f:
+        return hashlib.file_digest(f,'sha256').digest()
+
+def add(archive):
+    seen={digest(p) for p in folder.iterdir() if p.is_file() and p.suffix.lower() in formats}
+    from paleta import warm, batch
+    pending=[]
+    added=failed=0
+    with zipfile.ZipFile(archive) as z, tempfile.TemporaryDirectory(dir=folder) as d:
+        images=[i for i in z.infolist() if not i.is_dir() and Path(i.filename).suffix.lower() in formats]
+        for n,i in enumerate(images,1):
+            print(f'Processando {n}/{len(images)}',flush=True)
+            if i.file_size>150*1024**2:
+                failed+=1
+                continue
+            if shutil.disk_usage(folder).free < 2*1024**3:
+                raise SystemExit('Espaço insuficiente. Importação interrompida.')
+            name=Path(i.filename)
+            temp=Path(d)/('imagem'+name.suffix.lower())
+            with z.open(i) as src,temp.open('wb') as dst:
+                shutil.copyfileobj(src,dst)
+            key=digest(temp)
+            if key in seen: continue
+            target=folder/('BitterSweet-'+name.name)
+            if len(os.fsencode(target.name))>240 or os.path.lexists(target):
+                target=folder/('BitterSweet-'+key.hex()+temp.suffix)
+            build([temp])
+            thumb=preview(temp)
+            if not thumb.exists():
+                failed+=1
+                continue
+            os.link(temp,target)
+            temp.unlink()
+            thumb.replace(preview(target))
+            seen.add(key)
+            added+=1
+            pending.append(target)
+            if len(pending)==batch:
+                warm(pending)
+                pending.clear()
+    warm(pending)
+    print(f'Adicionados {added}. Duplicados {len(images)-added-failed}. Ignorados por erro ou tamanho {failed}. Reabra com Super + W.')
+
+if __name__=='__main__':
+    cache=Path.home()/'.cache/xfce43'
+    cache.mkdir(parents=True,exist_ok=True)
+    lock=(cache/'bitter.lock').open('w')
+    fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+    local=Path.home()/'Downloads/wallpapers-main.zip'
+    if local.is_file():
+        add(local)
+    else:
+        if shutil.disk_usage(cache).free<7*1024**3: raise SystemExit('Libere 7 GiB para a importação.')
+        url='https://codeload.github.com/BitterSweetcandyshop/wallpapers/zip/refs/heads/main'
+        with tempfile.TemporaryDirectory(dir=cache) as d:
+            archive=Path(d)/'wallpapers.zip'
+            subprocess.run(['curl','-fL','--retry','3','--progress-bar','-o',str(archive),url],check=True)
+            add(archive)

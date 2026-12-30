@@ -1,0 +1,5 @@
+.xfce4-panel.background { background-color: rgba(19,30,36,0.96); color:#deedf0; font: bold 10pt "Cantarell"; }
+.xfce4-panel button { background-image:none; background-color:transparent; color:#deedf0; border:none; border-radius:8px; margin:4px 2px; padding:0 5px; box-shadow:none; }
+.xfce4-panel button:hover {background-color:#40565e;}
+.xfce4-panel button:checked, .xfce4-panel #clock-button { background-color:#adcbd3; color:#122328; }
+.xfce4-panel #clock-button { padding:0 12px; }
