@@ -32,7 +32,15 @@ cd xfce-dotfiles
 ./install.sh
 ```
 
-Adicione imagens a `~/Imagens/Wallpapers/`, encerre a sessão e entre novamente.
+Ao final da instalação, escolha se deseja baixar a [central de wallpapers](https://github.com/bruno-pereira7/central-wallpapers). Enter ou uma instalação sem terminal pula o download. Encerre a sessão e entre novamente.
+
+## Wallpapers opcionais
+
+Para baixar ou atualizar a coleção sob demanda, execute `wallpapers-sync` (ou `~/.local/bin/wallpapers-sync` se essa pasta estiver fora do PATH). Em um perfil já instalado, também é possível executar `python perfil/central.py` na pasta atualizada dos dotfiles.
+
+O primeiro download precisa de Git, internet e vários GB livres para o cache em `~/.cache/xfce43/central/` e as imagens em `~/Imagens/Wallpapers/`. O comando acompanha a branch `main` da central e as revisões fixadas dos submódulos. Ele preserva arquivos locais, ignora conteúdo repetido, extrai o primeiro quadro dos GIFs e gera miniaturas. Para reimportar imagens removidas, apague apenas `~/.cache/xfce43/central/revisao` antes de sincronizar.
+
+O login e o Super + W funcionam offline. Reabra o carrossel para ver novas imagens. A restauração do perfil mantém as imagens e o cache.
 
 ## Uso
 

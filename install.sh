@@ -3,6 +3,7 @@ set -euo pipefail
 cd -- "$(dirname -- "$0")"
 base="$HOME/.local/share/xfce43"
 auto="$HOME/.config/autostart"
+sync_cmd="$HOME/.local/bin/wallpapers-sync"
 mode=${1:-install}
 case "$mode" in
   --check|--stage|--restore|install) ;;
@@ -15,6 +16,9 @@ if [[ "$mode" == --restore ]]; then
   for name in XFCE43-A XFCE43-B; do
     if [[ -d "$HOME/.themes/$name" ]]; then mv -T "$HOME/.themes/$name" "$base/$name"; fi
   done
+  if [[ -L "$sync_cmd" && "$(readlink "$sync_cmd")" == "$base/central.py" ]]; then
+    unlink "$sync_cmd"
+  fi
   mv -T -- "$base" "$base.restaurado-$(date +%s)"
   echo 'Configurações restauradas. Entre novamente na sessão.'
   exit
@@ -50,3 +54,15 @@ touch "$base/.instalado-dotfiles"
 if [[ "$mode" == --stage ]]; then echo "Cópia de teste em $base"; exit; fi
 /usr/bin/python "$base/perfil.py"
 echo 'Perfil instalado. Entre novamente no XFCE. Super + H mostra os atalhos.'
+
+if mkdir -p "$HOME/.local/bin" && ln -sT "$base/central.py" "$sync_cmd"; then
+  echo "Para atualizar os wallpapers, execute $sync_cmd"
+else
+  echo "Atalho indisponível. Execute python $base/central.py"
+fi
+if [[ -t 0 ]] && read -r -p 'Baixar a central de wallpapers agora? (vários GB) [s/N] ' answer; then
+  case "$answer" in
+    s|S|sim|Sim|SIM)
+      /usr/bin/python "$base/central.py" || echo 'Perfil instalado. Tente sincronizar novamente mais tarde.' >&2 ;;
+  esac
+fi
