@@ -42,6 +42,3 @@ Adicione imagens a `~/Imagens/Wallpapers/`, encerre a sessão e entre novamente.
 
 Para restaurar o perfil anterior, execute `./install.sh --restore` na pasta do repositório e entre novamente no XFCE.
 
----
-
-Prévias com imagens de Anik200 e da coleção [BitterSweetcandyshop](https://github.com/BitterSweetcandyshop/wallpapers).
