@@ -4,7 +4,7 @@ Um perfil para **XFCE 4.20, X11 e Xfwm4** com mosaico automático, janelas flutu
 
 ![Carrossel de wallpapers aberto sobre uma paisagem ferroviária ao pôr do sol](docs/carrossel.jpg)
 
-**Super + W** abre o carrossel. Use ← e → ou a roda do mouse para navegar. Enter ou clique aplica a imagem. Esc cancela. A paleta muda só depois da confirmação.
+**Super + W** abre o carrossel. Use ← e → para navegar. Enter aplica a imagem. Esc cancela. A paleta muda só depois da confirmação.
 
 [Instalação](#instalação-rápida) · [Atalhos](#atalhos) · [Wallpapers](#wallpapers-e-paletas) · [Restauração](#restauração)
 

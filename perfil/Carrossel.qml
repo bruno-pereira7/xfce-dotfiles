@@ -18,7 +18,6 @@ Window {
     property real intro: 0
     property real fade: 0
     property int loaded: 0
-    property int acc: 0
     property int center: start + Math.round(scroll/step)
     function mod(i,n) { return ((i%n)+n)%n }
     function move(d) { selected+=d; motion.start() }
@@ -54,7 +53,7 @@ Window {
     }
     NumberAnimation on intro { from: 0; to: 1; duration: 620; easing.type: Easing.OutBack; easing.overshoot: 1.45 }
     NumberAnimation on fade { from: 0; to: 1; duration: 350; easing.type: Easing.InOutQuad }
-    MouseArea {
+    Item {
         anchors.fill: parent
         id: keyboard
         focus: true
@@ -64,14 +63,7 @@ Window {
             else if (e.key===Qt.Key_Right) root.move(1)
             else if (e.key===Qt.Key_Return || e.key===Qt.Key_Enter) root.apply()
         }
-        onClicked: Qt.quit()
-        onWheel: e => root.wheelStep(e)
     }
-    function wheelStep(e) {
-            root.acc+=e.angleDelta.y || e.angleDelta.x
-            const n=Math.trunc(root.acc/120)
-            if(n) { root.move(-n); root.acc-=120*n }
-        }
     component Thumb: Image {
         asynchronous: true
         cache: true
@@ -152,15 +144,6 @@ Window {
                     border.color: "white"
                     opacity: tile.chosen ? .3 : 0
                     Behavior on opacity { NumberAnimation { duration: 150 } }
-                }
-                MouseArea {
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    onPositionChanged: m => {
-                        if (root.intro===1 && !root.moving) root.selected=tile.slot
-                    }
-                    onClicked: { root.selected=tile.slot; root.apply() }
-                    onWheel: e => root.wheelStep(e)
                 }
             }
         }
